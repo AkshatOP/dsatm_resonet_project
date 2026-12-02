@@ -18,7 +18,7 @@ ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 USE_CLAUDE = os.getenv("USE_CLAUDE", "false").lower() == "true"
 
 # --- Model Names ---
-GROQ_MODEL = "llama-3.3-70b-versatile"   # primary — high RPM, large context, free tier
+GROQ_MODEL = "openai/gpt-oss-120b"   # primary — high RPM, large context, free tier
 GEMINI_MODEL = "gemini-2.0-flash"         # secondary fallback
 CLAUDE_MODEL = "claude-sonnet-4-20250514" # tertiary fallback
 
