@@ -3,7 +3,7 @@ LLM client for DACRO — Groq primary, Gemini secondary, Claude tertiary, templa
 Exposes a single async function: generate_explanation(decision_context: dict) -> str.
 
 Provider priority:
-  1. Groq  (llama-3.3-70b-versatile) — high RPM, large context window, no input-size limits
+  1. Groq  (openai/gpt-oss-120b) — high RPM, large context window, no input-size limits
   2. Gemini (gemini-2.0-flash)        — secondary fallback
   3. Claude (claude-sonnet-4-*)       — tertiary fallback (only if USE_CLAUDE=true or both above fail)
   4. Templated string                 — demo-safe last resort
@@ -53,10 +53,15 @@ async def _try_groq(prompt: str) -> Optional[str]:
         chat_completion = await client.chat.completions.create(
             model=config.GROQ_MODEL,
             messages=[{"role": "user", "content": prompt}],
-            max_tokens=256,
+            # gpt-oss is a reasoning model: hidden reasoning tokens share the
+            # max_tokens budget, so keep effort low and leave headroom.
+            max_tokens=1024,
+            reasoning_effort="low",
             temperature=0.3,
         )
-        text = chat_completion.choices[0].message.content.strip()
+        text = (chat_completion.choices[0].message.content or "").strip()
+        if not text:
+            raise ValueError("empty response (reasoning used the token budget)")
         logger.info("LLM: Groq response received (%d chars)", len(text))
         return text
     except Exception as exc:
