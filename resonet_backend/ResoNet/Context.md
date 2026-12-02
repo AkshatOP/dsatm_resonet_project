@@ -179,3 +179,8 @@ dispatch:
   type from its nearest station.
 
 ---
+
+## 2026-12-02 — Groq model switch
+- `GROQ_MODEL` → `openai/gpt-oss-120b` (llama-3.3-70b-versatile discontinued).
+- gpt-oss is a reasoning model: `_try_groq` now uses `reasoning_effort="low"`, `max_tokens=1024`,
+  and treats an empty reply as failure so the Gemini/template fallback runs.
